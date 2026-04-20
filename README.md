@@ -4,8 +4,6 @@ A single-page spreadsheet-style UI for managing a Unity Catalog Delta table
 of provider groups. Editable columns across color-coded groups, inline
 editing, cascaded filters, CSV export, light/dark theme, per-row numbers.
 
-**Live demo:** https://rev-int-medicare-appkit-7474658381394091.aws.databricksapps.com/
-
 ---
 
 ## TL;DR — what to change to deploy in your workspace

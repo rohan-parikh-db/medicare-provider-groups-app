@@ -1,27 +1,28 @@
 # Databricks App startup manifest (AppKit / Node.js stack).
 # ---------------------------------------------------------------------------
 # The `sh -c` wrapper does install + build + start in one go on first deploy:
-#   1. If node_modules/ doesn't exist, run `npm ci` (reads package-lock.json
-#      for a reproducible install). On first deploy this takes 60-120 s.
-#   2. If dist/ doesn't exist, run `npm run build` — tsdown compiles the
-#      server, vite compiles the client. Takes ~30 s.
+#   1. If node_modules/ doesn't exist, run `npm ci` to install deps.
+#   2. If dist/ doesn't exist, run `npm run build` (tsdown + vite).
 #   3. Run `npm run start` — which is `node ./dist/server.js`.
 #
-# On subsequent restarts (without code changes), node_modules/ and dist/
-# already exist, so step 1 + 2 are skipped and startup is instant.
+# Subsequent restarts reuse the container's cache and start instantly.
 # ---------------------------------------------------------------------------
 
 command:
   - "sh"
   - "-c"
-  - "set -e; (test -d node_modules || npm install --no-audit --no-fund) && (test -d dist || npm run build) && npm run start"
+  - "set -e; (test -d node_modules || npm ci --no-audit --no-fund) && (test -d dist || npm run build) && npm run start"
 
 env:
+  # SQL warehouse ID the app uses for all reads/writes.
+  # Workspace UI -> SQL Warehouses -> (your warehouse) -> ID in the URL.
   - name: DATABRICKS_WAREHOUSE_ID
-    value: "9d1f2e495a296e76"
+    value: "REPLACE_WITH_YOUR_WAREHOUSE_ID"
+
+  # Unity Catalog coordinates for the backing Delta table.
   - name: APP_CATALOG
-    value: "serverless_aws_cvs_rev_int_catalog"
+    value: "REPLACE_WITH_YOUR_CATALOG"
   - name: APP_SCHEMA
-    value: "provider_mgmt"
+    value: "REPLACE_WITH_YOUR_SCHEMA"
   - name: APP_TABLE
-    value: "provider_groups_medicare"
+    value: "provider_groups"
